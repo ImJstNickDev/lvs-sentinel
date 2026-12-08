@@ -1,0 +1,17 @@
+# Signing keys and secrets — never commit
+*.jks
+*.keystore
+*.pk8
+*.pem
+keystore.properties
+.ks-pass
+local.properties
+# Gradle / Android Studio
+.gradle/
+build/
+.idea/
+*.iml
+captures/
+.cxx/
+*.apk
+*.aab
