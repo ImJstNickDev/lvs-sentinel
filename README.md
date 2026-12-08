@@ -50,7 +50,7 @@ Every feature is measured on the device (CPU, RAM, battery, traffic) before it i
 ## Requirements
 
 - Lenovo Tab M8 (TB-8505F) running the LVS OS image (LineageOS 21 GSI based).
-- Installed as a privileged, platform-signed system app by the LVS image builder. Sentinel
+- Installed as a privileged system app, signed with the project's private key, by the LVS image builder. Sentinel
   is not meant to be installed from an app store.
 
 ## Languages
