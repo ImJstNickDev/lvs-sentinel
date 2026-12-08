@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lvs_bg">#0B0B0B</color>
+    <color name="lvs_surface">#141414</color>
+    <color name="lvs_border">#2A2A2A</color>
+    <color name="lvs_text">#E6E6E6</color>
+    <color name="lvs_muted">#8C8C8C</color>
+    <color name="lvs_red">#E6120C</color>
+    <color name="lvs_red_text">#FF6B61</color>
+    <color name="lvs_ok">#3FB950</color>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activation_title">Attiva questo tablet</string>
+    <string name="activation_device">Dispositivo %1$s · %2$s</string>
+    <string name="activation_body">Inquadra il codice QR della licenza LVS fornito con questo tablet. Il tablet deve essere connesso a internet.</string>
+    <string name="scan">Inquadra il QR</string>
+    <string name="type_code">Digita il codice</string>
+    <string name="code_hint">Codice stampato sotto il QR</string>
+    <string name="activate">Attiva</string>
+    <string name="activating">Attivazione in corso…</string>
+    <string name="activated">Tablet attivato.</string>
+    <string name="activated_no_owner">Tablet attivato, ma Sentinel non è riuscito a diventare device owner: %1$s</string>
+    <string name="back">Indietro</string>
+    <string name="next">Continua</string>
+    <string name="close">Chiudi</string>
+    <string name="scan_hint">Inquadra il codice QR della licenza</string>
+    <string name="err_no_config">Questa immagine di sistema non contiene un file di licenza LVS valido. Reinstalla il tablet con la sua immagine LVS.</string>
+    <string name="err_no_config_short">Nessun file di licenza</string>
+    <string name="err_wrong_license">Questo codice appartiene alla licenza %1$s, ma questo tablet è il %2$s.</string>
+    <string name="err_format">Questo non è un codice di licenza LVS.</string>
+    <string name="err_invalid_code">Il codice non è valido o è già stato usato. Chiedi un nuovo codice di attivazione.</string>
+    <string name="err_revoked">Questa licenza è stata revocata.</string>
+    <string name="err_throttled">Troppi tentativi. Aspetta 15 minuti e riprova.</string>
+    <string name="err_network">Impossibile raggiungere %1$s. Controlla la connessione a internet e riprova.</string>
+    <string name="err_server">Errore del server (%1$d). Riprova.</string>
+    <string name="err_bad_reply">Non è stato possibile verificare la risposta del server.</string>
+    <string name="err_camera">Serve il permesso della fotocamera per inquadrare. Puoi digitare il codice.</string>
+    <string name="device_id">ID dispositivo</string>
+    <string name="instance">Istanza</string>
+    <string name="citadel">Citadel</string>
+    <string name="license">Licenza</string>
+    <string name="device_owner">Device owner</string>
+    <string name="last_checkin">Ultimo check-in</string>
+    <string name="last_error">Ultimo tentativo non riuscito: %1$s</string>
+    <string name="never">mai</string>
+    <string name="unreachable">Citadel non raggiungibile</string>
+    <string name="state_active">Attiva</string>
+    <string name="state_revoked">Revocata</string>
+    <string name="state_not_activated">Non attivato</string>
+    <string name="yes">Sì</string>
+    <string name="no">No</string>
+    <string name="checkin_now">Check-in ora</string>
+    <string name="activate_tablet">Attiva</string>
+</resources>

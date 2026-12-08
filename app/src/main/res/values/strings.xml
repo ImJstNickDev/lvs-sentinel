@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">LVS Sentinel</string>
+    <string name="activation_title">Activate this tablet</string>
+    <string name="activation_device">Device %1$s · %2$s</string>
+    <string name="activation_body">Scan the LVS license QR code that came with this tablet. The tablet must be connected to the internet.</string>
+    <string name="scan">Scan QR code</string>
+    <string name="type_code">Type the code</string>
+    <string name="code_hint">Code printed under the QR</string>
+    <string name="activate">Activate</string>
+    <string name="activating">Activating…</string>
+    <string name="activated">Tablet activated.</string>
+    <string name="activated_no_owner">Tablet activated, but Sentinel could not become device owner: %1$s</string>
+    <string name="back">Back</string>
+    <string name="next">Continue</string>
+    <string name="close">Close</string>
+    <string name="scan_hint">Point the camera at the license QR code</string>
+    <string name="err_no_config">This system image has no valid LVS license file. Reinstall the tablet with its LVS image.</string>
+    <string name="err_no_config_short">No license file</string>
+    <string name="err_wrong_license">This code belongs to license %1$s, but this tablet is %2$s.</string>
+    <string name="err_format">That is not an LVS license code.</string>
+    <string name="err_invalid_code">The code is not valid or has already been used. Ask for a new activation code.</string>
+    <string name="err_revoked">This license has been revoked.</string>
+    <string name="err_throttled">Too many attempts. Wait 15 minutes and try again.</string>
+    <string name="err_network">Cannot reach %1$s. Check the internet connection and try again.</string>
+    <string name="err_server">Server error (%1$d). Try again.</string>
+    <string name="err_bad_reply">The server\'s reply could not be verified.</string>
+    <string name="err_camera">The camera permission is needed to scan. You can type the code instead.</string>
+    <string name="device_id">Device ID</string>
+    <string name="instance">Instance</string>
+    <string name="citadel">Citadel</string>
+    <string name="license">License</string>
+    <string name="device_owner">Device owner</string>
+    <string name="last_checkin">Last check-in</string>
+    <string name="last_error">Last attempt failed: %1$s</string>
+    <string name="never">never</string>
+    <string name="unreachable">Citadel unreachable</string>
+    <string name="state_active">Active</string>
+    <string name="state_revoked">Revoked</string>
+    <string name="state_not_activated">Not activated</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="checkin_now">Check in now</string>
+    <string name="activate_tablet">Activate</string>
+</resources>
