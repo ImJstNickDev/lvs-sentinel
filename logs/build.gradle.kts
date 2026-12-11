@@ -50,7 +50,8 @@ android {
 
     lint {
         // a system-user helper on one known device: sharedUserId is the point of it
-        disable += setOf("MissingApplicationIcon", "OldTargetApi", "GradleDependency", "ExportedContentProvider")
+        disable += setOf("MissingApplicationIcon", "OldTargetApi", "GradleDependency", "AndroidGradlePluginVersion",
+            "ExportedContentProvider")
         warningsAsErrors = true
     }
 }

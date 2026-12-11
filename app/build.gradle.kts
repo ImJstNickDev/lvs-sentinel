@@ -60,7 +60,9 @@ android {
             // The state is written synchronously on purpose: the request counter must be on disk before a request leaves.
             "ApplySharedPref",
             // The one supported device runs Android 14 (API 34).
-            "OldTargetApi", "GradleDependency")
+            "OldTargetApi", "GradleDependency",
+            // "a newer Gradle/AGP is out": depends on the day, not on the code; updates are done on purpose
+            "AndroidGradlePluginVersion")
         warningsAsErrors = true
     }
 }
