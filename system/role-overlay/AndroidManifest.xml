@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Makes org.lvs.sentinel (signed with the LVS Sentinel key) the default holder of the
+     DEVICE_POLICY_MANAGEMENT role. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lvs.overlay.dpmrole">
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="901" />
+    <application android:hasCode="false" />
+</manifest>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- package:SHA-256 of the signing certificate (~/.lvs-keys/sentinel-release.p12) -->
+    <string name="config_devicePolicyManagement" translatable="false">org.lvs.sentinel:600bafad62d74279a49c7b2a4aa266097f278f873aa18015ef2f7c37c45065fa</string>
+</resources>

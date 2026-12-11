@@ -51,13 +51,23 @@ class ActivationActivity : Activity() {
         findViewById<View>(R.id.activate).setOnClickListener { submitTyped() }
         codeInput.setOnEditorActionListener { _, id, _ -> (id == EditorInfo.IME_ACTION_DONE).also { if (it) submitTyped() } }
 
-        back.text = getString(if (inWizard) R.string.back else R.string.close)
-        back.setOnClickListener { leave(RESULT_CANCELED) }
+        // in the wizard there is no way back (the system back is hidden too, by the LVS Setup
+        // Wizard): the left button opens the Wi-Fi picker until the license is active
+        if (inWizard) {
+            back.text = getString(R.string.wifi)
+            back.setOnClickListener {
+                if (!busy) startActivity(Intent(ACTION_WIFI_SETUP).putExtra("extra_prefs_show_button_bar", true))
+            }
+        } else {
+            back.text = getString(R.string.close)
+            back.setOnClickListener { leave(RESULT_CANCELED) }
+        }
         next.setOnClickListener { leave(RESULT_OK) }
         next.visibility = if (inWizard) View.VISIBLE else View.GONE
 
         when {
             config == null -> showError(getString(R.string.err_no_config), allowRetry = false)
+            Store(this).activated && !DeviceOwner.isOwner(this) && !DeviceOwner.setupComplete(this) -> retryOwner()
             Store(this).activated -> showActivated(null)
             else -> next.isEnabled = false
         }
@@ -74,7 +84,9 @@ class ActivationActivity : Activity() {
     }
 
     @Deprecated("Back handling without AndroidX")
-    override fun onBackPressed() = leave(RESULT_CANCELED)
+    override fun onBackPressed() {
+        if (!inWizard) leave(RESULT_CANCELED)
+    }
 
     private fun submitTyped() {
         val license = LvsConfig.getOrNull()?.license ?: return
@@ -95,7 +107,10 @@ class ActivationActivity : Activity() {
             val result = Sentinel.activate(applicationContext, code)
             val ownerError = if (result == Sentinel.Result.Ok && !DeviceOwner.isOwner(this) && !DeviceOwner.setupComplete(this))
                 DeviceOwner.claim(applicationContext) else null
-            if (result == Sentinel.Result.Ok) Scheduler.schedule(applicationContext, 5)
+            if (result == Sentinel.Result.Ok) {
+                Scheduler.schedule(applicationContext, 5)
+                Provisioner.schedule(applicationContext, 3)
+            }
             runOnUiThread {
                 busy = false
                 progress.visibility = View.GONE
@@ -125,6 +140,21 @@ class ActivationActivity : Activity() {
         next.isEnabled = false
     }
 
+    /** Back in the step after an activation whose device-owner claim failed: try again. */
+    private fun retryOwner() {
+        busy = true
+        progress.visibility = View.VISIBLE
+        actions.visibility = View.GONE
+        Thread {
+            val ownerError = DeviceOwner.claim(applicationContext)
+            runOnUiThread {
+                busy = false
+                progress.visibility = View.GONE
+                showActivated(ownerError)
+            }
+        }.start()
+    }
+
     private fun showActivated(ownerError: String?) {
         actions.visibility = View.GONE
         codeRow.visibility = View.GONE
@@ -134,7 +164,8 @@ class ActivationActivity : Activity() {
         message.visibility = View.VISIBLE
         if (ownerError != null) Log.w(TAG, "device owner: $ownerError")
         next.isEnabled = true
-        if (!inWizard) findViewById<Button>(R.id.back).text = getString(R.string.close)
+        if (inWizard) findViewById<Button>(R.id.back).visibility = View.INVISIBLE
+        else findViewById<Button>(R.id.back).text = getString(R.string.close)
     }
 
     private fun leave(result: Int) {
@@ -145,6 +176,8 @@ class ActivationActivity : Activity() {
 
     companion object {
         const val ACTION_SUW = "org.lineageos.settings.device.SUW_SETTINGS"
+        /** Settings' Wi-Fi picker for the setup wizard, as the wizard's own network step. */
+        private const val ACTION_WIFI_SETUP = "android.settings.NETWORK_PROVIDER_SETUP"
         private const val REQ_SCAN = 1
     }
 }

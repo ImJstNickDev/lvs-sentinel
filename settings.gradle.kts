@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "lvs-sentinel"
 include(":app")
+include(":logs")

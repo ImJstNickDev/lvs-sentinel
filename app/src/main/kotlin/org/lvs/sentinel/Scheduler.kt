@@ -45,7 +45,17 @@ class CheckinJob : JobService() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
-        if (Store(context).activated) Scheduler.schedule(context, 20)
+        if (!Store(context).activated) return
+        Maintenance.refresh(context)
+        Policy.apply(context)
+        RevocationLock.sync(context)
+        Kiosk.sync(context, force = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED)
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) Kiosk.atBoot(context)
+        Scheduler.schedule(context, 20)
+        if (intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            Provisioner.schedule(context, 10)
+            NetGuard.resume(context)                 // LVS Logs runs only after the unlock
+        }
     }
 
     companion object {

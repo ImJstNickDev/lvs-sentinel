@@ -65,6 +65,9 @@ object Sentinel {
                     store.saveActivation(alias, p.getString("state"), p.getLong("seq"), clampInterval(p.optInt("interval")),
                         p.getString("unlock_secret"))
                     keep = true
+                    Pin.save(store, p.optJSONObject("pin"))
+                    // requests made for an earlier activation of this license are not replayed
+                    store.saveMaintRemoteId(p.optJSONObject("maintenance")?.optLong("id") ?: 0)
                     if (old != null && old != alias) DeviceKey.delete(old)
                     Log.i(TAG, "activated license $license")
                     return Result.Ok
@@ -83,6 +86,7 @@ object Sentinel {
     }
 
     /** One check-in. Returns the delay in seconds before the next one. */
+    @Synchronized             // the periodic job and the live channel may ask at the same time
     fun checkin(context: Context): Long {
         val store = Store(context)
         val config = LvsConfig.getOrNull()
@@ -90,19 +94,61 @@ object Sentinel {
         if (config == null || !store.activated || alias == null) return 0
         val key = DeviceKey.private(alias) ?: run { store.saveFailure("device key missing"); return backoff(store) }
         val seq = store.nextSeq()
+        Apps.selfUpdateResult(context)
+        Commands.interrupted(store)
+        // a new Citadel address (command or tablet) is tried once; kept only if Citadel answers there
+        val candidate = store.urlCandidate
+        val candidateId = store.urlCandidateId
+        val results = store.cmdResults
+        val sent = (0 until results.length()).mapNotNull { results.optJSONObject(it)?.optLong("id") }.toSet()
+        if (candidate != null && candidateId > 0) results.put(JSONObject().put("id", candidateId).put("ok", true))
+        fun candidateFailed(why: String): Long? {
+            if (candidate == null) return null
+            store.saveUrlCandidate(null, 0)
+            if (candidateId > 0) store.addCmdResult(candidateId, false, "new address not reachable: $why")
+            Log.w(TAG, "new Citadel address $candidate refused: $why")
+            return 3
+        }
         return try {
             val body = JSONObject().put("status", DeviceStatus.collect(context, store))
-            val r = Api.post(url(store, config), "/api/v1/checkin", config.license, seq, body, key)
+            if (results.length() > 0) body.put("results", results)
+            val apps = Apps.changed(context, store)
+            if (apps != null) body.put("apps", apps.first)
+            val r = Api.post(candidate ?: url(store, config), "/api/v1/checkin", config.license, seq, body, key)
             when (r.code) {
                 200 -> {
-                    val p = Envelope.open(r.json!!.getJSONObject("state"), config.instanceKey, "state")
-                    if (p.getString("license") != config.license || p.getString("instance") != config.instance ||
-                        p.getLong("req") != seq || p.getLong("seq") < store.stateSeq
-                    ) throw VerifyException("state does not match this request")
+                    val p = try {
+                        Envelope.open(r.json!!.getJSONObject("state"), config.instanceKey, "state").also {
+                            if (it.getString("license") != config.license || it.getString("instance") != config.instance ||
+                                it.getLong("req") != seq || it.getLong("seq") < store.stateSeq
+                            ) throw VerifyException("state does not match this request")
+                        }
+                    } catch (e: Exception) {
+                        candidateFailed("not this Citadel")?.let { return it }
+                        throw e
+                    }
+                    if (candidate != null) {
+                        store.saveUrlOverride(if (candidate == config.imageUrl) null else candidate)
+                        store.saveUrlCandidate(null, 0)
+                        Log.i(TAG, "Citadel address changed to $candidate")
+                    }
+                    store.removeCmdResults(sent)
+                    if (apps != null) store.saveAppsHash(apps.second)
                     val interval = clampInterval(p.optInt("interval"))
                     store.saveState(p.getString("state"), p.getLong("seq"), interval)
-                    Log.i(TAG, "check-in ok: state=${p.getString("state")} seq=${p.getLong("seq")} next=${interval}s")
-                    interval.toLong()
+                    Pin.save(store, p.optJSONObject("pin"))
+                    RevocationLock.sync(context)
+                    // after a change, check in again soon so that Citadel sees it
+                    val maint = Maintenance.fromCitadel(context, p.optJSONObject("maintenance"))
+                    val kiosk = Kiosk.fromCitadel(context, p.optJSONObject("kiosk"))
+                    val confirmed = NetGuard.confirm(context)            // Citadel answered: Wi-Fi changes hold
+                    val cmds = Commands.run(context, p.optJSONArray("commands"))
+                    var next = if (maint || kiosk || cmds || confirmed || store.urlCandidate != null) 5L else interval.toLong()
+                    if (NetGuard.until(context) > 0) next = minOf(next, 30L)   // a Wi-Fi change waits for a check-in
+                    if (RevocationLock.revoked(context)) next = minOf(next, 60L)   // a locked tablet asks often
+                    Log.i(TAG, "check-in ok: state=${p.getString("state")} seq=${p.getLong("seq")} next=${next}s")
+                    Commands.powerAction(context)
+                    next
                 }
                 409 -> {
                     store.resyncSeq(r.json?.optLong("last") ?: seq)
@@ -110,12 +156,14 @@ object Sentinel {
                     5
                 }
                 else -> {
+                    candidateFailed("HTTP ${r.code}")?.let { return it }
                     store.saveFailure("HTTP ${r.code}" + (r.error?.let { " $it" } ?: ""))
                     Log.w(TAG, "check-in failed: HTTP ${r.code} ${r.error}")
                     backoff(store)
                 }
             }
         } catch (e: IOException) {
+            candidateFailed(e.message ?: "network")?.let { return it }
             store.saveFailure(NETWORK_ERROR)
             Log.w(TAG, "check-in: network ${e.message}")
             backoff(store)

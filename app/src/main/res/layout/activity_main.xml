@@ -25,6 +25,8 @@
                 <TextView style="@style/LvsValue" android:id="@+id/license_state" />
                 <TextView style="@style/LvsKey" android:text="@string/device_owner" />
                 <TextView style="@style/LvsValue" android:id="@+id/owner" />
+                <TextView style="@style/LvsKey" android:text="@string/profile" />
+                <TextView style="@style/LvsValue" android:id="@+id/profile" />
                 <TextView style="@style/LvsKey" android:text="@string/last_checkin" />
                 <TextView style="@style/LvsValue" android:id="@+id/last_checkin" />
             </GridLayout>
@@ -39,6 +41,33 @@
                 android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/checkin_now" />
             <Button android:id="@+id/activate" style="@style/LvsButton.Primary"
                 android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/activate_tablet" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/maint_card" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="32dp" android:orientation="vertical" android:background="@drawable/card"
+            android:padding="28dp" android:minWidth="560dp" android:visibility="gone">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/maintenance" android:textColor="@color/lvs_muted" android:textSize="14sp" />
+            <TextView android:id="@+id/maint_state" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textColor="@color/lvs_text" android:textSize="20sp" />
+            <TextView android:id="@+id/maint_wifi" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:textColor="@color/lvs_text" android:textSize="16sp"
+                android:fontFamily="monospace" android:textIsSelectable="true" android:visibility="gone" />
+            <Button android:id="@+id/maint_button" style="@style/LvsButton.Secondary" android:layout_marginTop="16dp"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <!-- Quick actions: restart for everyone; the rest in maintenance only. -->
+        <LinearLayout android:id="@+id/actions" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:orientation="horizontal" android:visibility="gone">
+            <Button android:id="@+id/act_reboot" style="@style/LvsButton.Secondary"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/act_reboot" />
+            <Button android:id="@+id/act_kiosk" style="@style/LvsButton.Secondary" android:layout_marginStart="16dp"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/act_kiosk" />
+            <Button android:id="@+id/act_settings" style="@style/LvsButton.Secondary" android:layout_marginStart="16dp"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/act_settings" />
+            <Button android:id="@+id/act_url" style="@style/LvsButton.Secondary" android:layout_marginStart="16dp"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/act_url" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

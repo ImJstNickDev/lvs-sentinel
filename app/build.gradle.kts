@@ -19,8 +19,8 @@ android {
         applicationId = "org.lvs.sentinel"
         minSdk = 34
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.1.0"
+        versionCode = 100
+        versionName = "0.9.13"
     }
 
     buildFeatures {

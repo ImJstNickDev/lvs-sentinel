@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lets the preinstalled org.lvs.sentinel call hidden device-policy APIs and stay online. -->
+<config>
+    <hidden-api-whitelisted-app package="org.lvs.sentinel" />
+    <!-- network also in Doze and app standby: the live channel to Citadel -->
+    <allow-in-power-save package="org.lvs.sentinel" />
+</config>
