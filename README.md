@@ -16,10 +16,11 @@ Kiosk mode, PIN-protected maintenance, license enforcement and remote commands f
 </div>
 
 > [!WARNING]
-> **Alpha.** Sentinel 0.9 covers milestones M2–M7: activation from the license QR code,
+> **Alpha.** Sentinel 0.10 covers milestones M2–M8: activation from the license QR code,
 > device profile, revocation lock and unlock, maintenance with the technician PIN, kiosk,
 > system commands, apps and self-update, live channel, diagnostics, stackshot, remote screen,
-> file manager and terminal. Tested on one reference tablet; the first release comes with M8. The platform design and the wire protocol live in the
+> file manager and terminal. Tested on one reference tablet (Lenovo TB-8505F); it works with
+> LVS Citadel 0.4. The platform design and the wire protocol live in the
 > [LVS Citadel repository](https://github.com/ImJstNickDev/lvs-citadel/tree/main/docs).
 
 ## What it does
