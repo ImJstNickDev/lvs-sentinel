@@ -20,9 +20,9 @@ object Sentinel {
         data object InvalidCode : Result()
         data object Revoked : Result()
         data object Throttled : Result()
-        data class Network(val url: String) : Result()
-        data class Server(val code: Int) : Result()
-        data object BadReply : Result()
+        data class Network(val url: String, val code: String) : Result()
+        data class Server(val code: Int, val url: String) : Result()
+        data class BadReply(val url: String) : Result()
     }
 
     fun url(store: Store, config: LvsConfig): String = store.urlOverride ?: config.imageUrl
@@ -56,10 +56,10 @@ object Sentinel {
                     val p = try {
                         Envelope.open(r.json!!.getJSONObject("activation"), config.instanceKey, "activation")
                     } catch (e: Exception) {
-                        Log.w(TAG, "activation reply rejected", e); return Result.BadReply
+                        Log.w(TAG, "activation reply rejected", e); return Result.BadReply(url)
                     }
                     if (p.getString("license") != license || p.getString("instance") != config.instance || p.getLong("req") != 1L) {
-                        return Result.BadReply
+                        return Result.BadReply(url)
                     }
                     val old = store.keyAlias
                     store.saveActivation(alias, p.getString("state"), p.getLong("seq"), clampInterval(p.optInt("interval")),
@@ -75,11 +75,11 @@ object Sentinel {
                 r.code == 403 && r.error == "revoked" -> return Result.Revoked
                 r.code == 403 -> return Result.InvalidCode
                 r.code == 429 -> return Result.Throttled
-                else -> return Result.Server(r.code)
+                else -> return Result.Server(r.code, url)
             }
         } catch (e: IOException) {
             Log.w(TAG, "activation: network", e)
-            return Result.Network(url)
+            return Result.Network(url, Diagnosis.of(context, e))
         } finally {
             if (!keep) DeviceKey.delete(alias)
         }
@@ -157,18 +157,18 @@ object Sentinel {
                 }
                 else -> {
                     candidateFailed("HTTP ${r.code}")?.let { return it }
-                    store.saveFailure("HTTP ${r.code}" + (r.error?.let { " $it" } ?: ""))
+                    store.saveFailure(Diagnosis.http(r.code, r.error))
                     Log.w(TAG, "check-in failed: HTTP ${r.code} ${r.error}")
                     backoff(store)
                 }
             }
         } catch (e: IOException) {
             candidateFailed(e.message ?: "network")?.let { return it }
-            store.saveFailure(NETWORK_ERROR)
-            Log.w(TAG, "check-in: network ${e.message}")
+            store.saveFailure(Diagnosis.of(context, e))
+            Log.w(TAG, "check-in: network ${e.javaClass.simpleName} ${e.message}")
             backoff(store)
         } catch (e: Exception) {
-            store.saveFailure("bad reply: ${e.message}")
+            store.saveFailure("reply")
             Log.w(TAG, "check-in: bad reply", e)
             backoff(store)
         }

@@ -15,6 +15,9 @@ class LvsConfig(
     val instanceName: String,
     val imageUrl: String,
     val instanceKey: PublicKey,
+    /** The Citadel build of the image this file ships in (images built by Citadel 0.5 or later). */
+    val imageBuild: Int? = null,
+    val imageRelease: String? = null,
 ) {
     class Missing(message: String) : Exception(message)
 
@@ -40,7 +43,9 @@ class LvsConfig(
             if (!Regex("^\\d{4}$").matches(license)) throw VerifyException("bad license number")
             val url = p.getString("url").trimEnd('/')
             checkUrl(url)
-            return LvsConfig(license, fingerprint, p.optString("name", "LVS Citadel"), url, key)
+            val image = p.optJSONObject("image")
+            return LvsConfig(license, fingerprint, p.optString("name", "LVS Citadel"), url, key,
+                image?.optInt("id")?.takeIf { it > 0 }, image?.optString("release")?.ifEmpty { null })
         }
 
         /** HTTPS only; plain HTTP is allowed for localhost (development through `adb reverse`). */

@@ -199,9 +199,31 @@ class MainActivity : Activity() {
             else -> DateUtils.getRelativeTimeSpanString(store.lastOk, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
         })
         val err = store.lastError
+        val url = config?.let { Sentinel.url(store, it) } ?: ""
+        val (what, fix) = if (err != null) Diagnosis.describe(this, err, url) else "" to ""
+        val showErr = store.activated && err != null
         findViewById<TextView>(R.id.last_error).apply {
-            visibility = if (store.activated && err != null) View.VISIBLE else View.GONE
-            text = getString(R.string.last_error, if (err == NETWORK_ERROR) getString(R.string.unreachable) else err ?: "")
+            visibility = if (showErr) View.VISIBLE else View.GONE
+            text = getString(R.string.last_error, what)
+        }
+        findViewById<TextView>(R.id.last_fix).apply {
+            visibility = if (showErr && fix.isNotEmpty()) View.VISIBLE else View.GONE
+            text = fix
+        }
+        // diagnostics, in maintenance only
+        val diag = Maintenance.active(this) && config != null
+        findViewById<View>(R.id.diag).visibility = if (diag) View.VISIBLE else View.GONE
+        if (diag && config != null) {
+            set(R.id.diag_image, config.imageBuild?.let { getString(R.string.diag_image_value, it, config.imageRelease ?: "?") }
+                ?: getString(R.string.diag_image_unknown))
+            set(R.id.diag_image_url, config.imageUrl + if (store.urlOverride != null) " " + getString(R.string.diag_overridden) else "")
+            set(R.id.diag_last_attempt, if (store.lastAttempt == 0L) getString(R.string.never) else
+                DateUtils.getRelativeTimeSpanString(store.lastAttempt, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS))
+            set(R.id.diag_failures, store.failures.toString())
+            set(R.id.diag_network_now, DeviceStatus.network(this))
+            set(R.id.diag_clock_now, DateFormat.getDateFormat(this).format(System.currentTimeMillis()) + " " +
+                DateFormat.getTimeFormat(this).format(System.currentTimeMillis()))
+            set(R.id.diag_code, err ?: "—")
         }
         findViewById<View>(R.id.maint_card).visibility =
             if (DeviceOwner.isOwner(this) && !RevocationLock.revoked(this)) View.VISIBLE else View.GONE

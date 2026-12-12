@@ -126,10 +126,16 @@ class ActivationActivity : Activity() {
         Sentinel.Result.InvalidCode -> getString(R.string.err_invalid_code)
         Sentinel.Result.Revoked -> getString(R.string.err_revoked)
         Sentinel.Result.Throttled -> getString(R.string.err_throttled)
-        is Sentinel.Result.Network -> getString(R.string.err_network, r.url)
-        is Sentinel.Result.Server -> getString(R.string.err_server, r.code)
-        Sentinel.Result.BadReply -> getString(R.string.err_bad_reply)
+        is Sentinel.Result.Network -> explain(r.code, r.url)
+        is Sentinel.Result.Server -> explain(Diagnosis.http(r.code, null), r.url)
+        is Sentinel.Result.BadReply -> explain("reply", r.url)
         Sentinel.Result.Ok -> ""
+    }
+
+    /** What went wrong and what to do, on two lines. */
+    private fun explain(code: String, url: String): String {
+        val (what, fix) = Diagnosis.describe(this, code, url)
+        return if (fix.isEmpty()) what else "$what\n\n$fix"
     }
 
     private fun showError(text: String, allowRetry: Boolean) {

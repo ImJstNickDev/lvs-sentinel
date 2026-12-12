@@ -53,6 +53,7 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) Kiosk.atBoot(context)
         Scheduler.schedule(context, 20)
         if (intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            Provisioner.applyIfNew(context)          // a new image: now, not when Android starts the job
             Provisioner.schedule(context, 10)
             NetGuard.resume(context)                 // LVS Logs runs only after the unlock
         }

@@ -23,9 +23,6 @@
     <string name="err_invalid_code">The code is not valid or has already been used. Ask for a new activation code.</string>
     <string name="err_revoked">This license has been revoked.</string>
     <string name="err_throttled">Too many attempts. Wait 15 minutes and try again.</string>
-    <string name="err_network">Cannot reach %1$s. Check the internet connection and try again.</string>
-    <string name="err_server">Server error (%1$d). Try again.</string>
-    <string name="err_bad_reply">The server\'s reply could not be verified.</string>
     <string name="err_camera">The camera permission is needed to scan. You can type the code instead.</string>
     <string name="device_id">Device ID</string>
     <string name="instance">Instance</string>
@@ -96,4 +93,37 @@
     <string name="live_notification">LVS connected to Citadel</string>
     <string name="screen_grab">LVS screenshot for Citadel</string>
     <string name="screen_grab_description">Takes a screenshot when the administrator asks for it from Citadel; on only for that moment.</string>
+    <!-- 0.11: why Citadel cannot be reached (Diagnosis.kt) -->
+    <string name="diag_offline">The tablet is not connected to any network.</string>
+    <string name="diag_offline_fix">Connect it to Wi-Fi (Settings, in maintenance).</string>
+    <string name="diag_clock">The tablet\'s date is wrong, so Citadel\'s certificate looks invalid.</string>
+    <string name="diag_clock_fix">Set the date and time (automatic time needs the network), then try again.</string>
+    <string name="diag_tls">Citadel\'s certificate at %1$s is not valid for this tablet.</string>
+    <string name="diag_tls_fix">The server needs a valid HTTPS certificate (for example from Let\'s Encrypt) for exactly this address.</string>
+    <string name="diag_dns">The name of %1$s cannot be found.</string>
+    <string name="diag_dns_fix">Check the address, and that this network can resolve it (DNS, Private DNS).</string>
+    <string name="diag_timeout">%1$s does not answer (time out).</string>
+    <string name="diag_refused">%1$s refuses the connection.</string>
+    <string name="diag_unreachable_fix">Check that Citadel is running and reachable from this network (firewall, port forwarding, proxy).</string>
+    <string name="diag_network">%1$s cannot be reached.</string>
+    <string name="diag_revoked">This license has been revoked.</string>
+    <string name="diag_revoked_fix">Contact the administrator of the instance.</string>
+    <string name="diag_not_citadel">There is no Citadel at %1$s.</string>
+    <string name="diag_not_citadel_fix">Check the address in the image, or set the right one (maintenance → Citadel address).</string>
+    <string name="diag_proxy">The proxy in front of %1$s cannot reach Citadel.</string>
+    <string name="diag_proxy_fix">Citadel may be stopped or restarting on the server; wait a minute or check the server.</string>
+    <string name="diag_http">Citadel answered with an error (%1$s).</string>
+    <string name="diag_http_fix">Try again later; if it lasts, look at Citadel\'s log.</string>
+    <string name="diag_reply">The answer from %1$s does not come from this tablet\'s instance.</string>
+    <string name="diag_reply_fix">The address may lead to another Citadel: check it.</string>
+    <string name="diag_image">Image</string>
+    <string name="diag_image_value">\#%1$d (%2$s)</string>
+    <string name="diag_image_unknown">built before Citadel 0.5</string>
+    <string name="diag_image_url">Address in the image</string>
+    <string name="diag_overridden">(replaced on the tablet)</string>
+    <string name="diag_last_attempt">Last attempt</string>
+    <string name="diag_failures">Failed attempts</string>
+    <string name="diag_network_now">Network</string>
+    <string name="diag_clock_now">Date on the tablet</string>
+    <string name="diag_code">Error code</string>
 </resources>

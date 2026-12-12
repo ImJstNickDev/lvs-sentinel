@@ -31,8 +31,29 @@
                 <TextView style="@style/LvsValue" android:id="@+id/last_checkin" />
             </GridLayout>
             <TextView android:id="@+id/last_error" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:textColor="@color/lvs_red_text" android:textSize="14sp"
-                android:visibility="gone" />
+                android:layout_marginTop="8dp" android:textColor="@color/lvs_red_text" android:textSize="15sp"
+                android:maxWidth="560dp" android:visibility="gone" />
+            <TextView android:id="@+id/last_fix" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textColor="@color/lvs_muted" android:textSize="14sp"
+                android:maxWidth="560dp" android:visibility="gone" />
+            <!-- Diagnostics: in maintenance only (behind the technician PIN). -->
+            <GridLayout android:id="@+id/diag" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:columnCount="2" android:visibility="gone">
+                <TextView style="@style/LvsKey" android:text="@string/diag_image" />
+                <TextView style="@style/LvsValue" android:id="@+id/diag_image" />
+                <TextView style="@style/LvsKey" android:text="@string/diag_image_url" />
+                <TextView style="@style/LvsValue" android:id="@+id/diag_image_url" android:fontFamily="monospace" android:textSize="14sp" />
+                <TextView style="@style/LvsKey" android:text="@string/diag_last_attempt" />
+                <TextView style="@style/LvsValue" android:id="@+id/diag_last_attempt" />
+                <TextView style="@style/LvsKey" android:text="@string/diag_failures" />
+                <TextView style="@style/LvsValue" android:id="@+id/diag_failures" />
+                <TextView style="@style/LvsKey" android:text="@string/diag_network_now" />
+                <TextView style="@style/LvsValue" android:id="@+id/diag_network_now" />
+                <TextView style="@style/LvsKey" android:text="@string/diag_clock_now" />
+                <TextView style="@style/LvsValue" android:id="@+id/diag_clock_now" />
+                <TextView style="@style/LvsKey" android:text="@string/diag_code" />
+                <TextView style="@style/LvsValue" android:id="@+id/diag_code" android:fontFamily="monospace" android:textSize="14sp" />
+            </GridLayout>
         </LinearLayout>
 
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"

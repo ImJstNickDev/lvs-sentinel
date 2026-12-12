@@ -27,6 +27,7 @@ object DeviceStatus {
             .put("sentinel", BuildConfig.VERSION_NAME)
             .put("sentinel_code", BuildConfig.VERSION_CODE)
             .put("build", Build.DISPLAY)
+            .apply { LvsConfig.getOrNull()?.imageBuild?.let { put("image_build", it) } }
             .put("android", Build.VERSION.RELEASE)
             .put("device_owner", DeviceOwner.isOwner(context))
             .put("setup_complete", DeviceOwner.setupComplete(context))
@@ -92,7 +93,7 @@ object DeviceStatus {
         o.put("private_dns_active", lp?.isPrivateDnsActive == true)
     }
 
-    private fun network(context: Context): String {
+    fun network(context: Context): String {
         val cm = context.getSystemService(ConnectivityManager::class.java)
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "none"
         return when {

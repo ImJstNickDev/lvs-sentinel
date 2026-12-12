@@ -62,6 +62,29 @@ object Provisioner {
             .setMinimumLatency(delaySeconds * 1000).setPersisted(true).build())
     }
 
+    private val running = Any()
+
+    /**
+     * At boot with a profile not applied yet (a new image): apply it now in the background
+     * instead of waiting for the job, which Android may start minutes later. The job is still
+     * scheduled; whichever comes second finds nothing left to do.
+     */
+    fun applyIfNew(context: Context) {
+        val hash = profileHash() ?: return
+        if (Store(context).profileApplied == hash) return
+        val app = context.applicationContext
+        Thread({ applyNow(app) }, "lvs-profile").start()
+    }
+
+    /** One pass (the job's work): profile, policy, kiosk. Returns true when nothing is left. */
+    fun applyNow(context: Context): Boolean = synchronized(running) {
+        val done = run(context)
+        if (done) Store(context).setInstallWindow(0)
+        Policy.apply(context)   // also the first time, when the setup wizard ends
+        Kiosk.sync(context, force = true)   // the profile may have set its Home app again
+        done
+    }
+
     fun profileHash(): String? = File(PROFILE).takeIf { it.isFile }?.let { sha256(it.readBytes()).hex() }
 
     /** Returns true when the profile is fully applied (nothing left to retry). */
@@ -299,10 +322,7 @@ object Provisioner {
 class ProvisionJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         Thread {
-            val done = Provisioner.run(applicationContext)
-            if (done) Store(applicationContext).setInstallWindow(0)
-            Policy.apply(applicationContext)   // also the first time, when the setup wizard ends
-            Kiosk.sync(applicationContext, force = true)   // the profile may have set its Home app again
+            val done = Provisioner.applyNow(applicationContext)
             if (!done) Provisioner.schedule(applicationContext, 15)
             jobFinished(params, false)
         }.start()
